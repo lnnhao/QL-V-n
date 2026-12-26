@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Vườn hoa · Bản thử V2</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chậu hoa">
+<meta name="theme-color" content="#14532d">
+<meta name="claude:search" content="Bản đồ kéo thả để quản lý vị trí chậu hoa trong vườn nhỏ. Thêm, di chuyển, xóa nhiều loại chậu trên mặt bằng đúng tỷ lệ và đếm số lượng.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f7f2;
+  --surface:#ffffff;
+  --surface-alt:#e9efe6;
+  --fg:#0f2414;
+  --muted:#334a38;
+  --land:#eadfc8;
+  --line:#6b7a65;
+  --line-strong:#2f422c;
+  --accent:#14532d;
+  --accent-fg:#ffffff;
+  --accent-soft:#d8edde;
+  --danger:#a61e1e;
+  --danger-bg:#fdecec;
+  --danger-border:#c94a4a;
+  --border:#8c9c87;
+  --shadow:0 3px 12px rgba(0,0,0,.16);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#101912;
+    --surface:#1a261d;
+    --surface-alt:#243328;
+    --fg:#f2f7f0;
+    --muted:#c0cfc0;
+    --land:#3c3425;
+    --line:#7e8f77;
+    --line-strong:#b2c4ab;
+    --accent:#3b9464;
+    --accent-fg:#ffffff;
+    --accent-soft:#1f3d2c;
+    --danger:#ff9494;
+    --danger-bg:#3c1d1d;
+    --danger-border:#d96666;
+    --border:#52644e;
+    --shadow:0 3px 14px rgba(0,0,0,.48);
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#101912;
+  --surface:#1a261d;
+  --surface-alt:#243328;
+  --fg:#f2f7f0;
+  --muted:#c0cfc0;
+  --land:#3c3425;
+  --line:#7e8f77;
+  --line-strong:#b2c4ab;
+  --accent:#3b9464;
+  --accent-fg:#ffffff;
+  --accent-soft:#1f3d2c;
+  --danger:#ff9494;
+  --danger-bg:#3c1d1d;
+  --danger-border:#d96666;
+  --border:#52644e;
+  --shadow:0 3px 14px rgba(0,0,0,.48);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  height:100%;
+  height:100dvh;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--fg);
+  font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.app{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  height:100dvh;
+}
+
+button,input,textarea,select{
+  font:inherit;
+  font-size:16px;
+  color:var(--fg);
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+}
+select{
+  min-height:44px;
+  padding:6px 10px;
+}
+button{
+  min-height:44px;
+  min-width:44px;
+  padding:8px 12px;
+  font-weight:600;
+  cursor:pointer;
+  touch-action:manipulation;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  user-select:none;
+}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:1px;
+}
+.btn-primary{
+  background:var(--accent);
+  color:var(--accent-fg);
+  border-color:var(--accent);
+}
+.btn-danger{
+  background:var(--danger-bg);
+  color:var(--danger);
+  border-color:var(--danger-border);
+}
+.btn-ghost{
+  background:var(--surface-alt);
+  border-color:var(--border);
+}
+
+/* Header */
+.top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  background:var(--surface);
+  border-bottom:1.5px solid var(--border);
+  flex-shrink:0;
+  z-index:2;
+}
+.brand{
+  min-width:0;
+  flex:1 0 100%;
+}
+.brand h1{
+  font-size:18px;
+  line-height:1.2;
+  margin:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#sum{
+  margin:2px 0 0;
+  font-size:16px;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.top-actions{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:4px;
+  width:100%;
+}
+.top-actions button{
+  padding:8px 0;
+  min-width:0;
+  font-size:14px;
+  white-space:nowrap;
+}
+.sheet input[type=date]{min-height:44px;padding:6px 10px;width:100%}
+.row-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px}
+.row-item>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.row-item.late{border:2px solid var(--danger-border);background:var(--danger-bg)}
+table.q{width:100%;border-collapse:collapse;table-layout:fixed}
+table.q th,table.q td{border:1px solid var(--border);padding:4px 2px;text-align:center}
+table.q input{width:100%;min-width:0;min-height:44px;padding:4px;text-align:center}
+
+/* Main map stage */
+.stage{
+  flex:1;
+  min-height:0;
+  position:relative;
+  background:var(--bg);
+}
+#box{
+  position:absolute;
+  inset:0;
+  overflow:auto;
+  touch-action:none;
+  overscroll-behavior:contain;
+}
+.map-wrap{
+  width:max-content;
+  height:max-content;
+  min-width:100%;
+  min-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px;
+}
+#map{
+  display:block;
+  touch-action:none;
+  background:var(--bg);
+  user-select:none;
+  -webkit-user-select:none;
+  flex-shrink:0;
+}
+
+/* Floating selection chip */
+#selInfo{
+  position:absolute;
+  top:10px;
+  left:10px;
+  max-width:calc(100% - 20px);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px;
+  background:var(--surface);
+  border:1.5px solid var(--fg);
+  border-radius:999px;
+  box-shadow:var(--shadow);
+  font-size:16px;
+  font-weight:600;
+  z-index:3;
+  pointer-events:none;
+}
+#selInfo[hidden]{display:none}
+.dot{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  border:1.5px solid var(--fg);
+  flex-shrink:0;
+}
+
+/* Floating zoom dock */
+.zoom-dock{
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  z-index:3;
+}
+.zoom-dock button{
+  background:var(--surface);
+  border:1.5px solid var(--line-strong);
+  box-shadow:var(--shadow);
+  padding:0 8px;
+  min-width:54px;
+  min-height:46px;
+  font-size:18px;
+}
+.zoom-dock #fit{
+  font-size:16px;
+  font-weight:700;
+}
+
+/* Undo toast */
+#toast{
+  position:absolute;
+  left:10px;
+  right:74px;
+  bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px 6px 12px;
+  background:var(--fg);
+  color:var(--bg);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  font-size:16px;
+  font-weight:600;
+  z-index:4;
+}
+#toast[hidden]{display:none}
+#toastText{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#toastBtn{
+  background:var(--bg);
+  color:var(--fg);
+  border-color:var(--bg);
+  min-height:44px;
+  padding:6px 12px;
+  flex-shrink:0;
+}
+
+/* Bottom thumb toolbar */
+.bar{
+  flex-shrink:0;
+  background:var(--surface);
+  border-top:1.5px solid var(--border);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  z-index:5;
+}
+.strip-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+#openBeds{
+  flex-shrink:0;
+  min-height:44px;
+  padding:6px 12px;
+  border-radius:10px;
+  background:var(--surface-alt);
+  border:2px solid var(--line-strong);
+  font-weight:700;
+  white-space:nowrap;
+}
+#quickTypes{
+  flex:1;
+  min-width:0;
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding-bottom:2px;
+}
+#quickTypes::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;
+  min-height:44px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:var(--surface-alt);
+  border:1.5px solid var(--border);
+  font-weight:600;
+  font-size:16px;
+  white-space:nowrap;
+}
+.chip.on{
+  background:var(--accent-soft);
+  border:2.5px solid var(--fg);
+  color:var(--fg);
+}
+.chip .cnt{
+  color:var(--muted);
+  font-weight:500;
+}
+
+#bedBar{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+}
+#bedBar[hidden]{display:none}
+#bedBar button{
+  min-height:44px;
+  padding:6px 6px;
+  font-size:16px;
+  white-space:nowrap;
+}
+
+.act-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.act-row button{
+  min-height:48px;
+  padding:6px 4px;
+  font-size:16px;
+  white-space:nowrap;
+}
+
+/* Bottom sheets */
+#backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:20;
+}
+#backdrop[hidden]{display:none}
+
+.sheet{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  max-height:86dvh;
+  background:var(--surface);
+  border-top:2px solid var(--line-strong);
+  border-radius:18px 18px 0 0;
+  box-shadow:0 -6px 24px rgba(0,0,0,.28);
+  display:flex;
+  flex-direction:column;
+  z-index:21;
+}
+.sheet[hidden]{display:none}
+.sheet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px 14px;
+  border-bottom:1.5px solid var(--border);
+  flex-shrink:0;
+}
+.sheet-head h2{
+  margin:0;
+  font-size:18px;
+}
+.sheet-body{
+  overflow-y:auto;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.card{
+  flex-shrink:0;
+  background:var(--surface-alt);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card h3{
+  margin:0;
+  font-size:16px;
+}
+#sumDetail{
+  margin:0;
+  font-size:16px;
+  color:var(--fg);
+}
+.field-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.field-row label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:600;
+  flex:1;
+  min-width:130px;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.form-field[hidden]{display:none}
+.form-field{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-weight:600;
+}
+.form-field input,.form-field select{
+  width:100%;
+  min-height:44px;
+  padding:6px 10px;
+}
+.form-field.full{
+  grid-column:1 / -1;
+}
+input[type=number]{
+  width:80px;
+  min-height:44px;
+  padding:6px 10px;
+}
+input[type=text]{
+  min-height:44px;
+  padding:6px 10px;
+}
+input[type=color]{
+  width:46px;
+  height:44px;
+  padding:3px;
+  flex-shrink:0;
+}
+#lNote{font-family:inherit;min-height:80px}
+textarea{
+  width:100%;
+  min-height:110px;
+  padding:10px;
+  resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:16px;
+}
+
+.bed-btns{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.bed-btns .span2{
+  grid-column:1 / -1;
+}
+#lateList,#logList{display:flex;flex-direction:column;gap:8px;max-height:40dvh;overflow-y:auto;flex-shrink:0}
+#bedList{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.bed-item{
+  display:flex;
+  align-items:stretch;
+  gap:6px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:6px;
+}
+.bed-item.on{
+  border:2.5px solid var(--fg);
+  background:var(--accent-soft);
+}
+.bed-jump{
+  flex:1;
+  min-width:0;
+  min-height:48px;
+  background:transparent;
+  border:none;
+  padding:6px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:left;
+  gap:10px;
+}
+.bed-jump-info{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.bed-jump-title{
+  font-weight:700;
+  font-size:16px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.bed-jump-sub{
+  font-size:16px;
+  font-weight:400;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+#types{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.type-item{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.type-item.on{
+  border:2.5px solid var(--fg);
+  background:var(--accent-soft);
+}
+.type-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.type-top .t-name{
+  flex:1;
+  min-width:0;
+}
+.type-bot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.type-size{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:600;
+}
+.type-size input{
+  width:76px;
+}
+
+.hint{
+  margin:0;
+  font-size:16px;
+  color:var(--muted);
+}
+#codeMsg{
+  margin:0;
+  min-height:22px;
+  font-size:16px;
+  font-weight:600;
+}
+#codeMsg.err{color:var(--danger)}
+#codeMsg.ok{color:var(--accent)}
+
+.backup-btns{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.backup-btns #load{
+  grid-column:1 / -1;
+}
+
+#notice{position:absolute;left:10px;right:10px;top:58px;z-index:4;width:calc(100% - 20px);background:var(--danger-bg);color:var(--danger);border:2px solid var(--danger-border);box-shadow:var(--shadow);text-align:left;justify-content:flex-start}
+#notice[hidden]{display:none}
+
+.m-item{display:flex;gap:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px}
+.m-item img,.m-item .noimg{width:96px;height:96px;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--surface-alt);display:flex;align-items:center;justify-content:center}
+.m-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.m-info div:last-child{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.m-info a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;text-decoration:none}
+#mList{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+
+/* Print view */
+.print-sum{display:none}
+@media print{
+  html,body,.app{height:auto;overflow:visible}
+  .top-actions,#notice,.bar,.zoom-dock,#selInfo,#toast,#backdrop,.sheet{display:none!important}
+  .stage{position:static}
+  #box{position:static;overflow:visible}
+  .map-wrap{padding:0;min-width:0;min-height:0;width:100%}
+  #map{width:100%!important;height:auto!important}
+  .print-sum{display:block;padding:8px 0;font-size:16px}
+}
+
+.preview-badge{font-size:10px;color:#a33807;font-weight:700;margin:2px 0}
+.p0-actions,#bedBar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center}
+.p0-actions[hidden],#bedBar[hidden]{display:none!important}
+.p0-actions button,#bedBar button,.p0-actions select{min-height:44px;font-size:12px;padding:5px 8px}
+#previewInfo{font-size:12px;flex-basis:100%;text-align:center}
+#map{touch-action:none}
+button[aria-pressed="true"]{border:2px solid var(--fg);font-weight:700;background:var(--land)}
+#sheetEdit .form-grid{grid-template-columns:1fr 1fr}
+#notice{top:auto;bottom:8px;font-size:11px;min-height:32px}
+@media(max-width:390px){.p0-actions button,#bedBar button,.p0-actions select{font-size:11px;padding:4px 6px}.bar{gap:4px;padding:6px}.preview-badge{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Vườn hoa · BẢN THỬ V2</h1><p class="preview-badge">Kho thử riêng • Không sửa dữ liệu v1</p>
+      <p id="sum">Tổng 0 chậu</p>
+    </div>
+    <div class="top-actions">
+      <button id="openLog" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetLog">Nhật ký</button>
+      <button id="openMedia" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetMedia">Ảnh</button>
+      <button id="openStats" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetStats">Thống kê</button>
+      <button id="openSettings" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetSettings">Cài đặt</button>
+      <button id="demo" type="button">Mẫu thử</button><button id="openBackup" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetBackup">Sao lưu</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="box">
+      <div class="map-wrap">
+        <svg id="map" role="img" aria-label="Bản đồ vị trí chậu hoa"></svg>
+      </div>
+    </div>
+
+    <div id="selInfo" hidden aria-live="polite"></div>
+    <button id="notice" type="button" hidden></button>
+
+    <div class="zoom-dock" aria-label="Thu phóng bản đồ">
+      <button id="in" type="button" aria-label="Phóng to">+</button>
+      <button id="fit" type="button" aria-label="Vừa màn hình">Vừa</button>
+      <button id="out" type="button" aria-label="Thu nhỏ">−</button>
+    </div>
+
+    <div id="toast" hidden role="status" aria-live="polite">
+      <span id="toastText"></span>
+      <button id="toastBtn" type="button">Hoàn tác</button>
+    </div>
+  </main>
+
+  <footer class="bar">
+    <div class="strip-row">
+      <button id="openBeds" type="button" aria-expanded="false" aria-controls="sheetBeds">Tạo nhanh</button>
+      <div id="quickTypes" role="group" aria-label="Chọn nhanh loại chậu"></div>
+    </div>
+    <div id="modeRow" class="p0-actions">
+      <button id="multi" type="button" aria-pressed="false">Chọn nhiều</button>
+      <button id="lasso" type="button" aria-pressed="false">Khoanh</button><select id="lassoMode" aria-label="Chế độ khoanh"><option value="replace">Thay</option><option value="add">Thêm</option><option value="subtract">Bớt</option></select>
+      <select id="filter" aria-label="Lọc chậu"></select>
+      <button id="clearSel" type="button">Bỏ chọn</button>
+    </div>
+    <div id="bedBar" hidden role="group" aria-label="Thao tác chậu đang chọn">
+      <button id="moveTo" type="button">Chuyển tới…</button>
+      <button id="classify" type="button">Sửa / phân loại</button>
+      <button id="careSel" type="button">Chăm sóc</button>
+      <button id="duplicate" type="button">Nhân bản</button>
+      <button id="del" class="btn-danger" type="button">Xóa mềm</button>
+    </div>
+    <div id="previewBar" hidden class="p0-actions">
+      <span id="previewInfo" role="status"></span>
+      <button id="confirmPreview" class="btn-primary" type="button">Xác nhận</button>
+      <button id="rotatePreview" type="button">Xoay 90°</button>
+      <button id="panPreview" type="button" aria-pressed="false">Cuộn bản đồ</button><button id="cancelPreview" type="button">Hủy</button>
+    </div>
+    <div class="p0-actions">
+      <button id="add" class="btn-primary" type="button">Đặt 1</button>
+      <button id="row" type="button">Hàng 5</button>
+      <button id="undo" type="button">Hoàn tác</button>
+      <button id="redo" type="button">Làm lại</button>
+      <button id="trash" type="button">Thùng rác</button>
+    </div>
+  </footer>
+</div>
+
+<p id="printSum" class="print-sum"></p>
+
+<div id="backdrop" hidden></div>
+
+<section id="sheetBeds" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleBeds">
+  <div class="sheet-head">
+    <h2 id="titleBeds">Tạo chậu hàng loạt</h2>
+    <button id="closeBeds" type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3 id="bedFormTitle">Thông số lưới</h3>
+      <div class="form-grid">
+        <label class="form-field">Nhãn lô (tùy chọn)
+          <input id="bName" type="text" placeholder="A1" maxlength="20">
+        </label>
+        <label class="form-field">Loại chậu
+          <select id="bType"></select>
+        </label>
+        <label class="form-field">Số hàng
+          <input id="bRows" type="number" min="1" step="1" inputmode="numeric" value="2">
+        </label>
+        <label class="form-field">Số cột
+          <input id="bCols" type="number" min="1" step="1" inputmode="numeric" value="10">
+        </label>
+        <label class="form-field full">Khoảng mép ngang (cm)
+          <input id="bGap" type="number" min="0" step="1" inputmode="numeric" value="10">
+        </label>
+      </div>
+      <label class="form-field">Khoảng mép dọc (cm)<input id="bGapY" type="number" min="0" step="1" value="10"></label><p id="bPreview" class="hint"></p>
+      <div id="bedCreateBtns" class="bed-btns">
+        <button id="bCreate" class="btn-primary span2" type="button">Xem trước trên bản đồ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Nhãn lô (không khóa vị trí)</h3>
+      <div id="bedList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sheetLog" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleLog">
+  <div class="sheet-head">
+    <h2 id="titleLog">Nhật ký chăm sóc</h2>
+    <button type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3>Ghi việc đã làm</h3>
+      <div class="form-grid">
+        <label class="form-field">Việc<select id="lTask"></select></label>
+        <label class="form-field">Ngày<input id="lDate" type="date"></label>
+        <label class="form-field full">Ở đâu<select id="lBed"></select></label>
+        <label id="lNameBox" class="form-field full" hidden>Tên việc<input id="lName" type="text" maxlength="50" placeholder="Tưới nước, bón phân…"></label>
+        <label class="form-field full">Mô tả (cách làm, tên thuốc, liều…)<textarea id="lNote" maxlength="500"></textarea></label>
+      </div>
+      <button id="lAdd" class="btn-primary" type="button">Lưu</button>
+      <p id="lMsg" class="hint" role="status"></p>
+      <button id="lPhoto" type="button">Thêm ảnh / video</button>
+    </div>
+    <div class="card">
+      <h3 id="lateTitle">Quá hạn</h3>
+      <label class="form-field">Lọc theo việc<select id="lFilter"></select></label>
+      <div id="lateList"></div>
+    </div>
+    <div class="card">
+      <h3>Chu kỳ nhắc (ngày, 0 = không nhắc)</h3>
+      <div id="everyBox" class="form-grid"></div>
+    </div>
+    <div class="card">
+      <h3>Đã ghi gần đây</h3>
+      <div id="logList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sheetMedia" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleMedia">
+  <div class="sheet-head">
+    <h2 id="titleMedia">Ảnh &amp; video</h2>
+    <button type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3>Thêm vào mục lục</h3>
+      <p class="hint">Chụp bằng máy ảnh của điện thoại trước, rồi chọn ở đây. App chỉ giữ ảnh thu nhỏ.</p>
+      <div class="form-grid">
+        <label class="form-field">Luống<select id="mBed"></select></label>
+        <label class="form-field">Nhãn<select id="mTag"></select></label>
+        <label class="form-field full">Ghi chú<input id="mNote" type="text" maxlength="100"></label>
+        <label class="form-field full">Link Google Photos (không bắt buộc)<input id="mLink" type="text" inputmode="url"></label>
+        <label class="form-field full">Chọn ảnh / video<input id="mFile" type="file" accept="image/*,video/*" multiple></label>
+      </div>
+      <p id="mMsg" class="hint" role="status"></p>
+    </div>
+    <div class="card">
+      <h3 id="mTitle">Đã lưu</h3>
+      <div class="form-grid">
+        <label class="form-field">Luống<select id="fBed"></select></label>
+        <label class="form-field">Nhãn<select id="fTag"></select></label>
+        <label class="form-field full">Thời gian<select id="fDays"><option value="">Tất cả</option><option value="7">7 ngày</option><option value="30">30 ngày</option></select></label>
+      </div>
+      <div id="mList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sheetStats" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleStats">
+  <div class="sheet-head">
+    <h2 id="titleStats">Thống kê hoa</h2>
+    <button type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3>Toàn vườn</h3>
+      <div id="qTotal"></div>
+      <p id="qNote" class="hint"></p>
+    </div>
+    <div class="card">
+      <h3>Thống kê theo nguồn cũ (chỉ đọc)</h3>
+      <label class="form-field">Chọn nguồn<select id="qBed"></select></label>
+      <div id="qEdit"></div>
+      <p id="qBedNote" class="hint"></p>
+    </div>
+  </div>
+</section>
+
+<section id="sheetSettings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleSettings">
+  <div class="sheet-head">
+    <h2 id="titleSettings">Đất &amp; loại chậu</h2>
+    <button id="closeSettings" type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3>Thống kê vườn</h3>
+      <p id="sumDetail"></p>
+      <p class="hint">Vuốt để xem vườn. Kéo chậu lẻ để dời. Luống: chạm để chọn, rồi mới kéo. 2 ngón chụm phóng to (tối đa 20×). Thu nhỏ hiện khối màu, phóng to hiện từng chậu.</p>
+    </div>
+
+    <div class="card">
+      <h3>Kích thước đất (m)</h3>
+      <div class="field-row">
+        <label for="W">Ngang <input id="W" type="number" step="0.5" min="1" inputmode="decimal"> m</label>
+        <label for="H">Dài <input id="H" type="number" step="0.5" min="1" inputmode="decimal"> m</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Loại chậu</h3>
+      <div id="types"></div>
+      <button id="addType" class="btn-primary" type="button">Thêm loại chậu</button>
+    </div>
+  </div>
+</section>
+
+<section id="sheetBackup" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleBackup">
+  <div class="sheet-head">
+    <h2 id="titleBackup">Sao lưu &amp; khôi phục</h2>
+    <button id="closeBackup" type="button" data-close>Đóng</button>
+  </div>
+  <div class="sheet-body">
+    <p class="hint">Dữ liệu tự lưu trên máy này. Mã sao lưu gồm chậu, luống, nhật ký, thống kê (vẫn đọc được mã cũ).</p>
+    <div class="backup-btns">
+      <button id="save" class="btn-primary" type="button">Hiện mã sao lưu</button>
+      <button id="copy" type="button">Sao chép mã</button>
+      <button id="load" type="button">Khôi phục từ mã</button>
+    </div>
+    <div class="card">
+      <h3>Sao lưu ra file</h3>
+      <p id="expInfo" class="hint"></p>
+      <button id="expFile" class="btn-primary" type="button">Tải file sao lưu</button>
+      <label class="form-field">Khôi phục từ file<input id="impFile" type="file"></label>
+      <button id="restoreDay" type="button">Lấy lại bản tự lưu trước đó</button>
+    </div>
+    <div class="card"><p>Mã/file v2 gồm bản đồ, nhật ký và mục lục ảnh thu nhỏ; không gồm ảnh/video gốc. Sao lưu v1 từ bản đang dùng trước. V2 không tự chuyển và không ghi vào v1.</p><p id="importPreview" role="status"></p><button id="confirmImport" class="btn-primary" type="button" hidden>Xác nhận khôi phục vào kho thử</button><button id="cancelImport" type="button" hidden>Hủy khôi phục</button></div><textarea id="code" placeholder="Dán mã sao lưu vào đây" aria-label="Mã sao lưu"></textarea>
+    <p id="codeMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="sheetEdit" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleEdit">
+<div class="sheet-head"><h2 id="titleEdit">Sửa chậu được chọn</h2><button data-close type="button">Đóng</button></div>
+<div class="sheet-body"><div class="card">
+<p id="editCount"></p><div class="form-grid">
+<label class="form-field">Loại chậu<select id="editType"></select></label>
+<label class="form-field">Phân loại hạng × màu<select id="editQ"></select></label>
+<label class="form-field full"><input id="claimOld" type="checkbox"> Đối soát từ ô số liệu cũ tương ứng (chỉ chọn khi đã xác nhận đúng cả hạng và màu)</label>
+</div><label class="form-field">Hít lưới khi di chuyển<select id="snapGrid"><option value="0">Tắt</option><option value="0.05">5 cm</option><option value="0.1">10 cm</option></select></label><p id="editMsg" role="status"></p><button id="editSave" class="btn-primary">Lưu</button></div></div>
+</section>
+<section id="sheetTrash" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleTrash">
+<div class="sheet-head"><h2 id="titleTrash">Thùng rác</h2><button data-close type="button">Đóng</button></div>
+<div class="sheet-body"><p>Chậu vẫn còn ID và lịch sử. Khôi phục nếu vị trí không bị chiếm.</p><div id="trashList"></div></div>
+</section>
+<script src="p0-core.js"></script>
+<script src="p0-app.js"></script>
+</body>
+</html>
