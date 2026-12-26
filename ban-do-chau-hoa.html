@@ -725,7 +725,16 @@ textarea{
 @media (hover:hover){button:hover:not(:disabled){filter:brightness(.97);border-color:var(--accent)}}
 @media (prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}*{scroll-behavior:auto!important}}
 @media(min-width:700px){.top{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}.brand h1{font-size:20px}.bar{align-items:center}.main-actions,.context-actions,#lassoTools,#previewBar{max-width:540px;width:100%}.main-actions button{flex-direction:row;gap:8px;font-size:14px}.main-actions #openBeds{font-size:14px}.sheet{max-width:630px;margin-inline:auto}.empty-hint{max-width:420px;left:20px;right:auto}.context-actions button,#bedBar button{font-size:14px}}
-@media print{.skip-link,.preview-badge,#moreMenu,.empty-hint{display:none!important}}
+#openFind{min-width:44px;width:44px;min-height:44px;padding:8px;flex-shrink:0}
+#openFind svg{width:22px;height:22px;display:block;margin:auto}
+#findResults .row-item,#tetStats .row-item{align-items:center;overflow-wrap:anywhere;min-width:0}
+#findResults .row-item span,#tetStats .row-item span{min-width:0}
+#findResults button{flex-shrink:0;min-width:70px;min-height:44px}
+#findQuery,#editName,#editCode,#editVariety,#editBloom,#editReady{min-width:0;width:100%;min-height:44px}
+#editIdentity{display:grid;gap:8px}
+#findMore[hidden],#editIdentity[hidden],#restoreDay[hidden],#expPrevious[hidden]{display:none!important}
+#tetStats .row-item{display:block}
+@media print{.skip-link,.preview-badge,#moreMenu,#openFind,.empty-hint{display:none!important}}
 </style>
 </head>
 <body>
@@ -736,6 +745,7 @@ textarea{
       <div class="brand-line"><h1>Vườn hoa</h1><span class="preview-badge" title="Kho thử riêng, không sửa dữ liệu V1">Bản thử V2</span></div>
       <p id="sum" aria-live="polite">Tổng 0 chậu</p>
     </div>
+    <button id="openFind" type="button" aria-label="Tìm chậu" title="Tìm chậu" aria-controls="sheetFind" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
     <button id="moreMenu" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetMore">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg> Thêm
     </button>
@@ -796,6 +806,17 @@ textarea{
 
 <div id="backdrop" hidden></div>
 
+<section id="sheetFind" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleFind">
+  <div class="sheet-head"><h2 id="titleFind">Tìm chậu</h2><button type="button" data-close>Đóng</button></div>
+  <div class="sheet-body">
+    <label class="form-field" for="findQuery">Tên, mã, giống hoặc vị trí
+      <input type="search" id="findQuery" name="findQuery" autocomplete="off" placeholder="Ví dụ: A12, cúc, lô B, 6; 4…">
+    </label>
+    <p id="findCount" class="hint" role="status"></p>
+    <div id="findResults"></div>
+    <button id="findMore" type="button" hidden>Xem thêm kết quả</button>
+  </div>
+</section>
 <section id="sheetMore" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleMore">
   <div class="sheet-head"><h2 id="titleMore">Công cụ & quản lý</h2><button type="button" data-close>Đóng</button></div>
   <div class="sheet-body">
@@ -819,7 +840,8 @@ textarea{
 <section id="sheetSelected" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleSelected">
   <div class="sheet-head"><h2 id="titleSelected">Tác vụ chậu đang chọn</h2><button type="button" data-close>Đóng</button></div>
   <div class="sheet-body"><p id="selectedActionsCount" class="hint"></p><div class="menu-grid">
-    <button id="careSel" type="button">Chăm sóc</button><button id="duplicate" type="button">Nhân bản</button><button id="del" class="btn-danger" type="button">Xóa mềm</button>
+    <button id="careWater" class="btn-primary" type="button">✓ Đã tưới nước</button><button id="careFertilize" class="btn-primary" type="button">✓ Đã bón phân</button>
+    <button id="careSel" type="button">Nhật ký khác</button><button id="duplicate" type="button">Nhân bản</button><button id="del" class="btn-danger" type="button">Xóa mềm</button>
   </div></div>
 </section>
 <section id="sheetBeds" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleBeds">
@@ -937,7 +959,12 @@ textarea{
   </div>
   <div class="sheet-body">
     <div class="card">
-      <h3>Toàn vườn</h3>
+      <h3>Chuẩn bị Tết theo giống</h3>
+      <p class="hint">Chậu hiện có · “Sẵn sàng” do bạn đánh dấu, không phải đã bán, không tự suy từ nở đẹp.</p>
+      <div id="tetStats"></div>
+    </div>
+    <div class="card">
+      <h3>Phân loại hạng × màu</h3>
       <div id="qTotal"></div>
       <p id="qNote" class="hint"></p>
     </div>
@@ -995,7 +1022,9 @@ textarea{
       <p id="expInfo" class="hint"></p>
       <button id="expFile" class="btn-primary" type="button">Tải file sao lưu</button>
       <label class="form-field">Khôi phục từ file<input id="impFile" type="file"></label>
-      <button id="restoreDay" type="button">Lấy lại bản tự lưu trước đó</button>
+      <p id="previousInfo" class="hint" role="status"></p>
+      <button id="restoreDay" type="button" hidden>Xem bản trước lần nhập</button>
+      <button id="expPrevious" type="button" hidden>Tải bản trước lần nhập</button>
     </div>
     <div class="card"><p>Mã/file v2 gồm bản đồ, nhật ký và mục lục ảnh thu nhỏ; không gồm ảnh/video gốc. Sao lưu v1 từ bản đang dùng trước. V2 không tự chuyển và không ghi vào v1.</p><p id="importPreview" role="status"></p><button id="confirmImport" class="btn-primary" type="button" hidden>Xác nhận khôi phục vào kho thử</button><button id="cancelImport" type="button" hidden>Hủy khôi phục</button></div><textarea id="code" placeholder="Dán mã sao lưu vào đây" aria-label="Mã sao lưu"></textarea>
     <p id="codeMsg" role="status" aria-live="polite"></p>
@@ -1005,7 +1034,12 @@ textarea{
 <section id="sheetEdit" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleEdit">
 <div class="sheet-head"><h2 id="titleEdit">Sửa chậu được chọn</h2><button data-close type="button">Đóng</button></div>
 <div class="sheet-body"><div class="card">
-<p id="editCount"></p><div class="form-grid">
+<p id="editCount"></p><p class="hint">Khi sửa một chậu, xóa chữ để bỏ tên/mã/giống. Khi chọn nhiều chậu, bỏ trống giống để giữ nguyên.</p><div class="form-grid">
+  <div id="editIdentity" class="full"><label class="form-field">Tên chậu<input id="editName" name="editName" maxlength="120" autocomplete="off" placeholder="Ví dụ: Chậu sân trước…"></label>
+  <label class="form-field">Mã chậu<input id="editCode" name="editCode" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Ví dụ: A12…"></label></div>
+  <label class="form-field full">Giống hoa<input id="editVariety" name="editVariety" maxlength="120" autocomplete="off" list="varieties" placeholder="Ví dụ: Cúc mâm xôi…"><datalist id="varieties"></datalist></label>
+  <label class="form-field">Tiến độ hoa<select id="editBloom"></select></label>
+  <label class="form-field">Sẵn sàng trưng/bán<select id="editReady"><option value="">Giữ nguyên</option><option value="unknown">Chưa biết</option><option value="yes">Sẵn sàng</option><option value="no">Chưa sẵn sàng</option></select></label>
 <label class="form-field">Loại chậu<select id="editType"></select></label>
 <label class="form-field">Phân loại hạng × màu<select id="editQ"></select></label>
 <label class="form-field full"><input id="claimOld" type="checkbox"> Đối soát từ ô số liệu cũ tương ứng (chỉ chọn khi đã xác nhận đúng cả hạng và màu)</label>

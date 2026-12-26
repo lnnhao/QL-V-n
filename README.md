@@ -16,3 +16,12 @@ Bản này dùng **kho riêng `chauhoa_v2_preview`**, không ghi kho bản cũ `
 
 ## Giới hạn
 Thiết bị thật, GitHub Pages HTTPS trực tiếp, dữ liệu và bản sao lưu thực của chủ vườn cần kiểm thử riêng; mobile mô phỏng không phải thiết bị thật. Kho v2 dùng snapshot localStorage đơn, hỗ trợ atomic từng lần lưu, kiểm tra xung đột và Web Locks nếu hỗ trợ; dung lượng media lớn có thể bị từ chối, không ghi một phần. Phần quản lý khu phức tạp, dàn đều, AI, đồng bộ nhiều người và nghiệp vụ P1/P2 chưa làm. GitHub Pages bản chính phải giữ nguyên; bản thử chỉ phân phối riêng dưới thư mục preview và không coi là phát hành sản phẩm.
+
+## Nâng cấp Tết (bản thử, không phải bản đang dùng)
+- Nhấn kính lúp để tìm tên/mã/giống hoa hoặc tọa độ/lô. Tìm không dấu được; kết quả toàn vườn, bấm **Định vị** để chọn đúng chậu, phóng bản đồ và bỏ lọc nếu cần.
+- Chọn một chậu → **Sửa**: điền tên, mã, giống hoa; chọn tiến độ (chưa biết/chưa nụ/có nụ/đang nở/nở đẹp), và sẵn sàng trưng/bán (chưa biết/có/không). Chọn nhiều hoặc khoanh → Sửa giống/tiến độ/sẵn sàng hàng loạt. Trạng thái cũ không tự suy diễn; “sẵn sàng” khác “nở đẹp” và không phải đã bán.
+- Chọn một hoặc nhiều chậu → **Tác vụ** → Đã tưới nước/Đã bón phân. Mỗi lần bấm ghi một mục với thời gian và tập ID, không bật nhắc mới; có thể hoàn tác trong phiên. Nhật ký cũ vẫn dùng như trước.
+- **Thêm → Thống kê**: tổng theo giống, tiến độ và sẵn sàng rõ ràng. Thống kê hạng/màu cũ vẫn giữ nguyên.
+- **Thêm → Sao lưu**: nhập file/mã, so sánh số liệu trước/sau, xác nhận. Nếu bản hiện tại có dữ liệu, giữ nguyên bytes trong kho dự phòng `chauhoa_v2_preview_before_import` rồi mới thay; nếu hết dung lượng hoặc không lưu xác minh được, dừng. Xem/tải/khôi phục bản trước lần nhập qua cùng quy trình; nên tải file riêng để tránh mất dữ liệu nếu xóa dữ liệu trình duyệt. JSON chỉ có metadata/thumbnail ghi trong file, không gồm ảnh/video gốc (kể cả v1 lưu gốc ngoài JSON).
+- Kho thử chính vẫn `chauhoa_v2_preview` schema 2 với trường tùy chọn `tetVersion=1`; đọc P0 cũ và V1 JSON như trước. ID không đổi, trường mới chưa xác định được để trống/unknown. Không đọc hay tự chuyển dữ liệu V1, không thay kho V1. Không tạo tài khoản hoặc đồng bộ mạng.
+- Kiểm thử cục bộ bổ sung: `node test-tet.cjs` với Playwright sẵn có, dữ liệu giả; xem `TET-TEST-RESULTS.json`. Test và ảnh bằng chứng là tệp cục bộ, không cần công bố lên Pages.
