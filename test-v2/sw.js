@@ -1,8 +1,8 @@
 /* Offline cache only for the V2 preview scope; leave all other caches alone. */
-const C='chauhoa-v2-preview-20261226-1';
+const C='chauhoa-v2-preview-20261226-2';
 const base=self.registration.scope;
 const assets=['ban-do-chau-hoa.html','p0-core.js','p0-app.js','manifest.json','icon-192.png','icon-512.png'].map(p=>new URL(p,base).href);
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(assets.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||!u.href.startsWith(base)||u.origin!==location.origin)return;

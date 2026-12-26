@@ -666,41 +666,89 @@ textarea{
   .print-sum{display:block;padding:8px 0;font-size:16px}
 }
 
-.preview-badge{font-size:10px;color:#a33807;font-weight:700;margin:2px 0}
-.p0-actions,#bedBar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center}
-.p0-actions[hidden],#bedBar[hidden]{display:none!important}
-.p0-actions button,#bedBar button,.p0-actions select{min-height:44px;font-size:12px;padding:5px 8px}
-#previewInfo{font-size:12px;flex-basis:100%;text-align:center}
-#map{touch-action:none}
-button[aria-pressed="true"]{border:2px solid var(--fg);font-weight:700;background:var(--land)}
+/* V2 preview: map first, contextual tools and accessible drawers. */
+.top{flex-wrap:nowrap;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--border)}
+.brand{min-width:0;flex:1}
+.brand-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand h1{font-size:18px;font-weight:750;overflow:visible}
+.preview-badge{font-size:10px;color:var(--muted);font-weight:600;margin:0;padding:2px 5px;border:1px solid var(--border);border-radius:5px;white-space:nowrap}
+#sum{font-size:13px;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.top #moreMenu{min-width:58px;font-size:13px;flex-shrink:0;padding:6px 8px}
+.top #moreMenu svg,.main-actions svg{width:18px;height:18px;flex-shrink:0}
+.bar{gap:5px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));border-top:1px solid var(--border)}
+.main-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.main-actions button{min-height:48px;min-width:0;padding:6px 4px;flex-direction:column;gap:2px;font-size:12px;line-height:1.2;border-radius:11px}
+.main-actions #openBeds{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-size:12px;padding:6px 4px}
+.main-actions button[aria-pressed=true]{background:var(--accent-soft);color:var(--fg);border:2px solid var(--accent)}
+.p0-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.context-actions{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:5px}
+.context-actions button,.p0-actions button,.p0-actions select{min-height:44px;min-width:0;font-size:12px;padding:6px 4px;white-space:normal;line-height:1.2}
+.context-actions #clearSel{min-width:44px;font-size:20px}
+.p0-actions[hidden],.main-actions[hidden],#bedBar[hidden],#lassoTools[hidden],#previewBar[hidden]{display:none!important}
+#bedBar{display:grid;gap:5px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px}
+#bedBar button{font-size:12px;white-space:normal}
+#previewBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
+#previewInfo{font-size:13px;flex-basis:100%;text-align:center;overflow-wrap:anywhere}
+#lassoTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+#lassoTools select{min-height:44px;font-size:14px;max-width:130px}
+#notice{top:auto;bottom:8px;right:64px;width:auto;font-size:12px;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:7px 9px}
+#selInfo{font-size:13px;max-width:calc(100% - 20px);padding:5px 10px;overflow-wrap:anywhere;border-color:var(--border);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.zoom-dock{right:max(8px,env(safe-area-inset-right,0px));gap:5px}
+.zoom-dock button{min-height:44px;min-width:46px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.zoom-dock #fit{font-size:13px}
+#toast{right:62px;font-size:13px;white-space:normal}
+#toastText{white-space:normal;overflow-wrap:anywhere}
+.sheet{overscroll-behavior:contain;max-height:88dvh}
+.sheet-body{overscroll-behavior:contain;min-height:0;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.sheet-head{padding:9px max(12px,env(safe-area-inset-right,0px)) 9px max(12px,env(safe-area-inset-left,0px))}
+.sheet-head h2{font-size:17px;text-wrap:balance}
+.sheet .form-grid>*{min-width:0}
+.menu-group{display:flex;flex-direction:column;gap:7px}
+.menu-group h3{font-size:13px;color:var(--muted);margin:0;letter-spacing:.02em}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.menu-grid button{min-height:48px;min-width:0;font-size:15px;padding:6px 7px;white-space:normal;overflow-wrap:anywhere}
+.menu-grid button.btn-primary{margin:0}
+.menu-card{padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)}
+.menu-card label{font-size:14px}
+.menu-card select{width:100%;min-height:44px;background:var(--surface);color:var(--fg);font-size:14px}
+.sheet .quick-types{display:flex;gap:6px;overflow-x:auto;min-height:44px}
+.sheet .quick-actions{display:flex;gap:6px}
+.sheet .quick-actions button{flex:1;min-width:0}
 #sheetEdit .form-grid{grid-template-columns:1fr 1fr}
-#notice{top:auto;bottom:8px;font-size:11px;min-height:32px}
-@media(max-width:390px){.p0-actions button,#bedBar button,.p0-actions select{font-size:11px;padding:4px 6px}.bar{gap:4px;padding:6px}.preview-badge{font-size:9px}}
+.empty-hint{position:absolute;left:10px;top:12px;right:10px;z-index:3;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:12px;color:var(--muted)}
+.empty-hint[hidden]{display:none}
+.empty-hint button{flex-shrink:0;font-size:13px;min-height:44px}
+.skip-link{position:fixed;top:8px;left:8px;transform:translateY(-200%);z-index:40;padding:12px;background:var(--surface);color:var(--fg);border:2px solid var(--accent);border-radius:8px}
+.skip-link:focus{transform:none}
+#map{touch-action:none}
+#sheetMore .hint{margin:0;line-height:1.4}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(.97);border-color:var(--accent)}}
+@media (prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}*{scroll-behavior:auto!important}}
+@media(min-width:700px){.top{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}.brand h1{font-size:20px}.bar{align-items:center}.main-actions,.context-actions,#lassoTools,#previewBar{max-width:540px;width:100%}.main-actions button{flex-direction:row;gap:8px;font-size:14px}.main-actions #openBeds{font-size:14px}.sheet{max-width:630px;margin-inline:auto}.empty-hint{max-width:420px;left:20px;right:auto}.context-actions button,#bedBar button{font-size:14px}}
+@media print{.skip-link,.preview-badge,#moreMenu,.empty-hint{display:none!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainMap">Đến bản đồ</a>
 <div class="app">
   <header class="top">
     <div class="brand">
-      <h1>Vườn hoa · BẢN THỬ V2</h1><p class="preview-badge">Kho thử riêng • Không sửa dữ liệu v1</p>
-      <p id="sum">Tổng 0 chậu</p>
+      <div class="brand-line"><h1>Vườn hoa</h1><span class="preview-badge" title="Kho thử riêng, không sửa dữ liệu V1">Bản thử V2</span></div>
+      <p id="sum" aria-live="polite">Tổng 0 chậu</p>
     </div>
-    <div class="top-actions">
-      <button id="openLog" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetLog">Nhật ký</button>
-      <button id="openMedia" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetMedia">Ảnh</button>
-      <button id="openStats" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetStats">Thống kê</button>
-      <button id="openSettings" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetSettings">Cài đặt</button>
-      <button id="demo" type="button">Mẫu thử</button><button id="openBackup" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetBackup">Sao lưu</button>
-    </div>
+    <button id="moreMenu" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sheetMore">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg> Thêm
+    </button>
   </header>
 
-  <main class="stage">
+  <main class="stage" id="mainMap" tabindex="-1">
     <div id="box">
       <div class="map-wrap">
         <svg id="map" role="img" aria-label="Bản đồ vị trí chậu hoa"></svg>
       </div>
     </div>
 
+    <div id="emptyHint" class="empty-hint" hidden><span>Chưa có chậu. Tạo nhanh hoặc xem dữ liệu mẫu.</span><button id="demoEmpty" type="button">Mẫu thử</button></div>
     <div id="selInfo" hidden aria-live="polite"></div>
     <button id="notice" type="button" hidden></button>
 
@@ -717,35 +765,29 @@ button[aria-pressed="true"]{border:2px solid var(--fg);font-weight:700;backgroun
   </main>
 
   <footer class="bar">
-    <div class="strip-row">
-      <button id="openBeds" type="button" aria-expanded="false" aria-controls="sheetBeds">Tạo nhanh</button>
-      <div id="quickTypes" role="group" aria-label="Chọn nhanh loại chậu"></div>
+    <div id="bedBar" class="context-actions" hidden role="group" aria-label="Thao tác chậu đang chọn">
+      <button id="moveTo" class="btn-primary" type="button">Chuyển tới…</button>
+      <button id="classify" type="button" aria-controls="sheetEdit">Sửa</button>
+      <button id="moreSelected" type="button" aria-expanded="false" aria-controls="sheetSelected">Tác vụ</button>
+      <button id="clearSel" type="button" aria-label="Bỏ chọn" title="Bỏ chọn">×</button>
     </div>
-    <div id="modeRow" class="p0-actions">
-      <button id="multi" type="button" aria-pressed="false">Chọn nhiều</button>
-      <button id="lasso" type="button" aria-pressed="false">Khoanh</button><select id="lassoMode" aria-label="Chế độ khoanh"><option value="replace">Thay</option><option value="add">Thêm</option><option value="subtract">Bớt</option></select>
-      <select id="filter" aria-label="Lọc chậu"></select>
-      <button id="clearSel" type="button">Bỏ chọn</button>
-    </div>
-    <div id="bedBar" hidden role="group" aria-label="Thao tác chậu đang chọn">
-      <button id="moveTo" type="button">Chuyển tới…</button>
-      <button id="classify" type="button">Sửa / phân loại</button>
-      <button id="careSel" type="button">Chăm sóc</button>
-      <button id="duplicate" type="button">Nhân bản</button>
-      <button id="del" class="btn-danger" type="button">Xóa mềm</button>
+    <div id="lassoTools" hidden><span>Khoanh quanh tâm chậu</span><select id="lassoMode" aria-label="Chế độ khoanh"><option value="replace">Thay</option><option value="add">Thêm</option><option value="subtract">Bớt</option></select></div>
+    <div id="mainActions" class="main-actions" role="group" aria-label="Công cụ bản đồ">
+      <button id="multi" type="button" aria-pressed="false" aria-label="Xem / Chọn nhiều">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l6 16 2.4-7.6L20 10 4 4z"/></svg><span id="multiLabel">Xem / Chọn</span>
+      </button>
+      <button id="lasso" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2" aria-hidden="true"><path d="M20 4c-7-3-15 1-15 7-1 7 7 11 12 8 3-2 5-7 3-15z"/></svg>Khoanh
+      </button>
+      <button id="openBeds" type="button" aria-expanded="false" aria-controls="sheetBeds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tạo nhanh
+      </button>
     </div>
     <div id="previewBar" hidden class="p0-actions">
       <span id="previewInfo" role="status"></span>
       <button id="confirmPreview" class="btn-primary" type="button">Xác nhận</button>
       <button id="rotatePreview" type="button">Xoay 90°</button>
       <button id="panPreview" type="button" aria-pressed="false">Cuộn bản đồ</button><button id="cancelPreview" type="button">Hủy</button>
-    </div>
-    <div class="p0-actions">
-      <button id="add" class="btn-primary" type="button">Đặt 1</button>
-      <button id="row" type="button">Hàng 5</button>
-      <button id="undo" type="button">Hoàn tác</button>
-      <button id="redo" type="button">Làm lại</button>
-      <button id="trash" type="button">Thùng rác</button>
     </div>
   </footer>
 </div>
@@ -754,12 +796,43 @@ button[aria-pressed="true"]{border:2px solid var(--fg);font-weight:700;backgroun
 
 <div id="backdrop" hidden></div>
 
+<section id="sheetMore" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleMore">
+  <div class="sheet-head"><h2 id="titleMore">Công cụ & quản lý</h2><button type="button" data-close>Đóng</button></div>
+  <div class="sheet-body">
+    <div class="menu-group"><h3>QUẢN LÝ VƯỜN</h3><div class="menu-grid">
+      <button id="openLog" type="button" aria-expanded="false" aria-controls="sheetLog">Nhật ký</button>
+      <button id="openStats" type="button" aria-expanded="false" aria-controls="sheetStats">Thống kê</button>
+      <button id="openMedia" type="button" aria-expanded="false" aria-controls="sheetMedia">Ảnh &amp; video</button>
+      <button id="trash" type="button" aria-expanded="false" aria-controls="sheetTrash">Thùng rác</button>
+    </div></div>
+    <div class="menu-group"><h3>BẢN ĐỒ</h3>
+      <div class="menu-card"><label for="filter">Lọc chậu</label><select id="filter" aria-label="Lọc chậu"></select></div>
+      <div class="menu-grid"><button id="undo" type="button">Hoàn tác</button><button id="redo" type="button">Làm lại</button></div>
+    </div>
+    <div class="menu-group"><h3>DỮ LIỆU & CÀI ĐẶT</h3><div class="menu-grid">
+      <button id="openSettings" type="button" aria-expanded="false" aria-controls="sheetSettings">Cài đặt</button>
+      <button id="openBackup" type="button" aria-expanded="false" aria-controls="sheetBackup">Sao lưu</button>
+      <button id="demo" class="btn-primary" type="button">Mẫu thử</button>
+    </div><p class="hint">Kho thử riêng. Không sửa dữ liệu bản V1.</p></div>
+  </div>
+</section>
+<section id="sheetSelected" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleSelected">
+  <div class="sheet-head"><h2 id="titleSelected">Tác vụ chậu đang chọn</h2><button type="button" data-close>Đóng</button></div>
+  <div class="sheet-body"><p id="selectedActionsCount" class="hint"></p><div class="menu-grid">
+    <button id="careSel" type="button">Chăm sóc</button><button id="duplicate" type="button">Nhân bản</button><button id="del" class="btn-danger" type="button">Xóa mềm</button>
+  </div></div>
+</section>
 <section id="sheetBeds" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="titleBeds">
   <div class="sheet-head">
     <h2 id="titleBeds">Tạo chậu hàng loạt</h2>
     <button id="closeBeds" type="button" data-close>Đóng</button>
   </div>
   <div class="sheet-body">
+    <div class="menu-group">
+      <h3>ĐẶT NHANH THEO LOẠI CHẬU</h3>
+      <div id="quickTypes" class="quick-types" role="group" aria-label="Chọn nhanh loại chậu"></div>
+      <div class="quick-actions"><button id="add" type="button">Đặt 1</button><button id="row" type="button">Hàng 5</button></div>
+    </div>
     <div class="card">
       <h3 id="bedFormTitle">Thông số lưới</h3>
       <div class="form-grid">
