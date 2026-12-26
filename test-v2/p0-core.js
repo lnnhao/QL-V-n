@@ -4,6 +4,7 @@
 const KEY='chauhoa_v2_preview', MAX=10000, EPS=1e-7;
 const TASKS={spray:{n:'Xịt thuốc',days:7},soil:{n:'Thêm đất',days:30},leaf:{n:'Xử lý lá',days:14},other:{n:'Khác',days:0}};
 const COLORS=['Cam','Vàng','Hai màu'];
+const BLOOM={unknown:'Chưa biết',budless:'Chưa nụ',bud:'Có nụ',bloom:'Đang nở',beauty:'Nở đẹp'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const ID=()=>globalThis.crypto?.randomUUID?.()||'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const fail=m=>{throw Error(m)};
@@ -17,12 +18,13 @@ const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const validId=s=>str(s,180)&&s.length>0;
 const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const active=s=>s.p.filter(p=>!p.deleted);
-function fresh(){return {schemaVersion:2,revision:0,W:8,H:6,t:[
+function fresh(){return {schemaVersion:2,tetVersion:1,revision:0,W:8,H:6,t:[
  {n:'Chậu lớn',d:50,c:'#d9480f'},{n:'Chậu vừa',d:35,c:'#e8a900'},{n:'Chậu nhỏ',d:25,c:'#8e3fa8'}
  ],p:[],groups:[],legacy:[],log:[],every:Object.fromEntries(Object.entries(TASKS).map(([k,v])=>[k,v.days])),media:[]};}
 function typeOk(t){return plain(t)&&str(t.n,200)&&finite(t.d)&&t.d>=5&&t.d<=10000&&str(t.c,7)&&/^#[0-9a-f]{6}$/i.test(t.c)}
 function validate(s){
  if(!plain(s)||s.schemaVersion!==2||!int(s.revision,0,Number.MAX_SAFE_INTEGER)||!finite(s.W)||!finite(s.H)||s.W<=0||s.H<=0||s.W>10000||s.H>10000)fail('Kích thước hoặc phiên bản dữ liệu không hợp lệ.');
+ if(s.tetVersion===undefined)s.tetVersion=1;if(s.tetVersion!==1)fail('Phiên bản dữ liệu Tết chưa được hỗ trợ.');
  if(!Array.isArray(s.t)||!s.t.length||s.t.length>300||!s.t.every(typeOk))fail('Loại chậu không hợp lệ.');
  for(const k of ['p','groups','legacy','log','media'])if(!Array.isArray(s[k]))fail('Thiếu dữ liệu '+k);
  if(s.p.length>MAX)fail('Tối đa '+MAX+' chậu kể cả thùng rác.');
@@ -30,13 +32,19 @@ function validate(s){
  const gids=unique(s.groups,'u','nhãn lô'), origins=unique(s.legacy,'u','nguồn cũ'),pids=unique(s.p,'id','chậu');
  if(s.groups.some(g=>!str(g.name,200)||typeof g.archived!=='boolean'))fail('Nhãn lô sai.');
  if(s.legacy.some(g=>!str(g.name,200)||!qok(g.q)||!int(g.count,0,MAX)))fail('Bảng thống kê cũ sai.');
+ for(const p of s.p){
+  if(!plain(p))fail('Chậu không hợp lệ.');
+  for(const key of ['name','code','variety']){if(!has(p,key))p[key]='';if(!str(p[key],120))fail('Tên, mã hoặc giống chậu không hợp lệ.');}
+  if(!has(p,'bloom'))p.bloom='unknown';if(!has(p,'ready'))p.ready=null;
+  if(!str(p.bloom,20)||!has(BLOOM,p.bloom)||!(p.ready===null||typeof p.ready==='boolean'))fail('Trạng thái hoa không hợp lệ.');
+ }
  for(const p of s.p)if(!int(p.k,0,s.t.length-1)||!finite(p.x)||!finite(p.y)||Math.abs(p.x)>100000||Math.abs(p.y)>100000||
    !(p.group===null||gids.has(p.group))||!(p.origin===null||origins.has(p.origin))||!(p.q===null||int(p.q,0,8))||
    !(p.claim===null||(int(p.claim,0,8)&&p.origin!==null&&p.claim===p.q))||typeof p.deleted!=='boolean')fail('Chậu có loại, tọa độ, nhãn hoặc phân loại sai.');
  for(const u of origins){const g=s.legacy.find(x=>x.u===u);if(s.p.filter(p=>p.origin===u).length!==g.count)fail('Số chậu nguồn cũ không khớp.');const used=q0();s.p.filter(p=>p.origin===u&&p.claim!==null).forEach(p=>used[p.claim]++);if(used.some((n,i)=>n>g.q[i]))fail('Gán vượt số liệu nguồn cũ.')}
  unique(s.log,'id','nhật ký');unique(s.media,'id','mục lục ảnh');
  const links=e=>e.potIds===null||(Array.isArray(e.potIds)&&new Set(e.potIds).size===e.potIds.length&&e.potIds.every(x=>pids.has(x)));
- for(const e of s.log)if(!has(TASKS,e.t)||!date(e.d)||!str(e.u,180)||!str(e.label,500)||!str(e.m,5000)||!str(e.n,500)||!links(e))fail('Nhật ký không hợp lệ.');
+ for(const e of s.log)if(!has(TASKS,e.t)||!date(e.d)||!str(e.u,180)||!str(e.label,500)||!str(e.m,5000)||!str(e.n,500)||!links(e)||(has(e,'careAction')&&(!['water','fertilize'].includes(e.careAction)||e.t!=='other'||!e.at||!e.potIds?.length))||(has(e,'careAction')&&(!str(e.at,40)||!Number.isFinite(Date.parse(e.at)))))fail('Nhật ký không hợp lệ.');
  for(const e of s.media)if(!str(e.at,40)||!date(e.at.slice(0,10))||!str(e.u,180)||!str(e.label,500)||!str(e.tag,200)||!str(e.note,1000)||!str(e.name,500)||typeof e.video!=='boolean'||!str(e.link,5000)||!str(e.thumb,2e6)||!links(e))fail('Mục lục ảnh không hợp lệ.');
  if(!plain(s.every)||Object.keys(TASKS).some(k=>!int(s.every[k],0,36500)))fail('Chu kỳ nhắc sai.');
  return s;
@@ -107,6 +115,6 @@ function reconcile(s){
  for(const g of rows){g.warning=sum(g.remaining)>g.unknown}
  return {assigned,rows,unknown:active(s).filter(p=>p.q===null).length};
 }
-const api={KEY,MAX,TASKS,COLORS,clone,ID,fresh,validate,migrate,decode,active,radius,boundary,overlap,geometryCheck,initialViolations,inside,grid,reconcile,sum,q0,date};
+const api={KEY,MAX,TASKS,COLORS,BLOOM,clone,ID,fresh,validate,migrate,decode,active,radius,boundary,overlap,geometryCheck,initialViolations,inside,grid,reconcile,sum,q0,date};
 root.Vuon=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
